@@ -1,42 +1,17 @@
-# Portfolio continuity — 17 August 2026
-
-This repository owns the Nineteen Point Two parent/company layer: `nineteenpointtwo.com`, corporate credibility, portfolio architecture, cross-product routing, Revenue Review and shared commercial infrastructure. It may own WAIA sales, order and implementation collateral where Nineteen Point Two acts as seller/operator.
-
-It does not own WAIA application implementation, WAIA public-site execution or Outside Clarity product implementation. Those belong respectively in `workplace-ai-academy-7ebe4f12`, `WAIA-Marketing-Site` and `Outside-Clarity-Agent-Workflow`.
-
-The current commercial task is to make the portfolio legible and commercially operable without duplicating product backlogs. Settled: WAIA and Outside Clarity have standalone canonical repositories and domains; Outside Clarity Snapshot is the only launch-focused OC product; detailed product funnel measurement stays with each product repository.
-
-Genuinely next: maintain accurate cross-product routing, complete essential WAIA seller/operator collateral, and progress Revenue Review only from confirmed commercial inputs. Parent-site conversion measurement may cover outbound product movement and the Revenue Review journey only.
-
-Do not rebuild product functionality here, resurrect retired product routes, duplicate product marketing execution or publish unconfirmed prices, proof or legal claims.
-
----
-
 # Nineteen Point Two
 
-Static marketing site for Nineteen Point Two.
+Static GitHub Pages site for Nineteen Point Two Limited, an independent founder-led business by Ben Cooper. The current public direction is defined by [the operating doctrine](docs/19.2-operating-doctrine.md). The site connects the founder, [writing](https://thebiggerquestions.substack.com/) and the independent products [WAIA](https://waia.co.uk/), [Outside Clarity](https://outsideclarity.co.uk/) and [Orbit](https://myfamilyorbit.uk/).
 
-The site is organised as root and nested `index.html` routes, with assets stored under `assets/` and the custom domain configured through `CNAME`.
+## Site structure
 
-## Working with Codex
+Each route is a root or nested `index.html`. Shared presentation is in `assets/css/site.css`; Gloock and Libre Franklin are self-hosted in `assets/fonts/` with their OFL notices. The custom domain remains in `CNAME`. GitHub Pages serves the site without a build step.
 
-Before making changes, review:
+The indexable routes are `/`, `/about/`, `/products/`, `/writing/`, `/contact/` and the seven legal routes listed in `sitemap.xml`. Former product and insight routes remain static, `noindex` redirect pages. In particular, `/revenue-review/` leads to `/products/`; it is no longer promoted. Static redirects do not send HTTP 301 responses.
 
-- /docs/19.2-operating-doctrine.md
-- /docs/context.md
-- /docs/decisions.md
-- /docs/next-steps.md
-- /docs/codex-instructions.md
+The seven legal pages retain their existing substantive text and policy dates. Cloudflare Web Analytics remains the only website analytics script. Public product links lead to their own sites. No forms, CMS or backend run here.
 
-Keep the homepage anchored in the Nineteen Point Two operating thesis. WAIA is the flagship workplace AI enablement platform. Outside Clarity is now a standalone product site at `https://outsideclarity.co.uk/`. Revenue Review is the buyer-facing route for the Revenue Stress Test journey.
+## Working in this repository
 
-Use `/docs/19.2-operating-doctrine.md` as the canonical strategic positioning source for Nineteen Point Two, WAIA, Outside Clarity and Revenue Review.
+Read [Codex instructions](docs/codex-instructions.md), [context](docs/context.md), [decisions](docs/decisions.md) and [next steps](docs/next-steps.md). Keep the parent site distinct from product repositories. Do not republish WAIA insights or obsolete WAIA legal text here.
 
-Workplace AI Insights are now published in the WAIA Marketing Site repository and live at `https://waia.co.uk/insights/`. The old Nineteen Point Two Insights routes remain only as GitHub Pages redirect pages.
-
-Current direct navigation routes are:
-
-- `https://waia.co.uk/`
-- `https://outsideclarity.co.uk/`
-- `/revenue-review/`
-- `/#operating-lens`
+Run `python3 scripts/validate_site.py` and `git diff --check` before a PR. A local static server such as `python3 -m http.server 8781` supports browser checks. `node scripts/measure-performance.mjs` can measure local Chromium timing when Chrome is installed. Merge and deployment require owner approval.

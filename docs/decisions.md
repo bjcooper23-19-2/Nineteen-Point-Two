@@ -1,3 +1,13 @@
+# Decisions
+
+## Founder-led website rebuild
+
+Decision date: 2 December 2026. Owner approved the founder-led positioning, V8 homepage, Gloock and Libre Franklin, palette, portrait, supporting copy and Revenue Review retirement. The new public routes are Home, About, Products, Writing and Contact. WAIA, Outside Clarity and Orbit are independent products. The Bigger Questions? remains on Substack. Revenue Review has a legacy static redirect to `/products/` and is removed from active promotion. The existing legal substance, Cloudflare analytics, custom domain and GitHub Pages deployment remain in place. This decision supersedes prior AI-centric parent-site hierarchy, navigation and design decisions below; it does not rewrite WAIA product obligations or historical records.
+
+## Superseded historical decisions
+
+The following text records earlier decisions and is retained for history. It is not active instruction for the parent website.
+
 # Portfolio continuity — 17 August 2026
 
 This repository owns the Nineteen Point Two parent/company layer: `nineteenpointtwo.com`, corporate credibility, portfolio architecture, cross-product routing, Revenue Review and shared commercial infrastructure. It may own WAIA sales, order and implementation collateral where Nineteen Point Two acts as seller/operator.
