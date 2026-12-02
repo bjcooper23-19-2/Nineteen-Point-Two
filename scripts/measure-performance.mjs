@@ -10,7 +10,7 @@ const baseUrl = process.env.PERF_BASE_URL || "http://127.0.0.1:8781";
 const viewportWidth = Number(process.env.PERF_VIEWPORT_WIDTH || 0);
 const viewportHeight = Number(process.env.PERF_VIEWPORT_HEIGHT || 1200);
 const routes = (
-  process.env.PERF_ROUTES || ["/", "/workplace-ai/", "/waia/"].join(",")
+  process.env.PERF_ROUTES || ["/", "/about/", "/products/", "/writing/", "/contact/"].join(",")
 )
   .split(",")
   .map((route) => route.trim())
@@ -132,6 +132,13 @@ const measureRoute = async (route) => {
   const cdp = await connectCdp(target.webSocketDebuggerUrl);
   const transferByRequest = new Map();
   let transferred = 0;
+  let cloudflareRequests = 0;
+
+  cdp.on("Network.requestWillBeSent", (event) => {
+    if (event.request.url === "https://static.cloudflareinsights.com/beacon.min.js") {
+      cloudflareRequests += 1;
+    }
+  });
 
   cdp.on("Network.loadingFinished", (event) => {
     transferByRequest.set(event.requestId, event.encodedDataLength || 0);
@@ -178,8 +185,10 @@ const measureRoute = async (route) => {
         htmlBytes: new Blob([document.documentElement.outerHTML]).size,
         scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
         clientWidth: document.documentElement.clientWidth,
-        navHasOutsideClarity: Boolean([...document.querySelectorAll(".nav-links a")].find((a) => a.textContent.trim() === "Outside Clarity" && a.getAttribute("href") === "https://outsideclarity.co.uk/")),
-        mobileMenuButton: Boolean(document.querySelector(".nav-toggle"))
+        navHasAllPages: ["About", "Products", "Writing", "Contact"].every((name) => [...document.querySelectorAll(".site-nav a")].some((a) => a.textContent.trim() === name)),
+        localFontsLoaded: ["Gloock", "Libre Franklin"].every((name) => [...document.fonts].some((face) => face.family.replaceAll('"', '') === name && face.status === "loaded")),
+        remoteFontRequests: performance.getEntriesByType("resource").filter((entry) => /fonts\.(googleapis|gstatic)\.com/.test(entry.name)).length,
+        cloudflareBeacons: document.querySelectorAll('script[src="https://static.cloudflareinsights.com/beacon.min.js"]').length
       };
     })()`,
   });
@@ -201,8 +210,11 @@ const measureRoute = async (route) => {
     htmlKb: Math.round(metrics.htmlBytes / 1024),
     domNodes: metrics.domNodes,
     horizontalOverflow: metrics.scrollWidth > metrics.clientWidth + 1,
-    navHasOutsideClarity: metrics.navHasOutsideClarity,
-    mobileMenuButton: metrics.mobileMenuButton,
+    navHasAllPages: metrics.navHasAllPages,
+    localFontsLoaded: metrics.localFontsLoaded,
+    remoteFontRequests: metrics.remoteFontRequests,
+    cloudflareBeacons: metrics.cloudflareBeacons,
+    cloudflareRequests,
     measuredMs: Date.now() - startedAt,
   };
 };
@@ -223,6 +235,7 @@ const chrome = spawn(chromePath, [
 ]);
 
 let chromeErrorOutput = "";
+const chromeClosed = new Promise((resolve) => chrome.once("close", resolve));
 chrome.stderr?.on("data", (chunk) => {
   chromeErrorOutput += chunk.toString();
 });
@@ -241,5 +254,6 @@ try {
   throw error;
 } finally {
   chrome.kill("SIGTERM");
-  await rm(userDataDir, { recursive: true, force: true });
+  await chromeClosed;
+  await rm(userDataDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
 }

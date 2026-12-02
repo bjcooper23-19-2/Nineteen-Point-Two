@@ -34,16 +34,9 @@ This agent creates recognition around Shadow AI, manager visibility gaps, workfl
 
 ## Shared Strategic Context
 
-Nineteen Point Two’s worldview is that workplace AI adoption is primarily an operational visibility and execution consistency problem, not a technology problem.
+The parent website now follows the owner-approved founder-led doctrine in `/docs/19.2-operating-doctrine.md`. Its public story connects Ben Cooper, The Bigger Questions? and three independent products: WAIA, Outside Clarity and Orbit. People, process and data are lenses for decisions rather than a parent-site service menu. Revenue Review is retired from active parent-site promotion.
 
-Core language:
-
-- AI is not a strategy. It’s a tool.
-- Shadow AI is an operational condition, not a buzzword.
-- The problem is often inconsistent workplace behaviour, weak manager visibility, workflow variation, unofficial ways of working and gaps between leadership assumptions and operational reality.
-- Workplace AI Academy is the practical enablement response.
-- Revenue Stress Test is the broader operational assumption-versus-reality diagnostic.
-- The WAIA Diagnostic Interpreter is a lead flow into Workplace AI Academy, not a standalone AI consulting product.
+The workflow descriptions and copied prompts below record live Agent Builder work as last documented. They are not evidence that the live prompts have been changed. Review parent-site output against the current doctrine before publication. WAIA-specific diagnostic and product workflows keep their own scope and terminology.
 
 ## Terminology Rules
 

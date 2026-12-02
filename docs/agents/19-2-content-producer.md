@@ -1,5 +1,7 @@
 # 19.2 Content Producer
 
+> Parent-site positioning note (December 2026): The founder-led operating doctrine supersedes older AI-centric parent-site framing in this historical workflow record. Copied prompt text below has not been verified against the live Agent Builder workflow. Preserve WAIA-specific product work separately.
+
 ## Status
 
 Live in OpenAI Agent Builder.
