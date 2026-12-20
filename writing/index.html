@@ -57,15 +57,74 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Nineteen Point Two",
-        "url": "https://www.nineteenpointtwo.com/",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Nineteen Point Two Limited",
-          "url": "https://www.nineteenpointtwo.com/",
-          "founder": { "@type": "Person", "name": "Ben Cooper" }
-        }
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.nineteenpointtwo.com/writing/#page",
+            "url": "https://www.nineteenpointtwo.com/writing/",
+            "name": "The Bigger Questions? | Nineteen Point Two",
+            "isPartOf": {
+              "@id": "https://www.nineteenpointtwo.com/#website"
+            },
+            "mainEntity": {
+              "@id": "https://www.nineteenpointtwo.com/#publication"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.nineteenpointtwo.com/#website",
+            "name": "Nineteen Point Two",
+            "url": "https://www.nineteenpointtwo.com/",
+            "inLanguage": "en-GB",
+            "publisher": {
+              "@id": "https://www.nineteenpointtwo.com/#company"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.nineteenpointtwo.com/#company",
+            "name": "Nineteen Point Two Limited",
+            "url": "https://www.nineteenpointtwo.com/",
+            "founder": {
+              "@id": "https://www.nineteenpointtwo.com/#ben"
+            },
+            "brand": [
+              {
+                "@type": "Brand",
+                "name": "WAIA",
+                "url": "https://waia.co.uk/"
+              },
+              {
+                "@type": "Brand",
+                "name": "Outside Clarity",
+                "url": "https://outsideclarity.co.uk/"
+              },
+              {
+                "@type": "Brand",
+                "name": "Orbit",
+                "url": "https://myfamilyorbit.uk/"
+              }
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://www.nineteenpointtwo.com/#ben",
+            "name": "Ben Cooper",
+            "url": "https://www.nineteenpointtwo.com/about/",
+            "sameAs": [
+              "https://www.linkedin.com/in/ben-cooper-72564824/"
+            ]
+          },
+          {
+            "@type": "Blog",
+            "@id": "https://www.nineteenpointtwo.com/#publication",
+            "name": "The Bigger Questions?",
+            "url": "https://thebiggerquestions.substack.com/",
+            "author": {
+              "@id": "https://www.nineteenpointtwo.com/#ben"
+            }
+          }
+        ]
       }
     </script>
   </head>
