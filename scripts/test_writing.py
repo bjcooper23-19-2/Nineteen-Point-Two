@@ -52,3 +52,15 @@ class Writing(TestCase):
         update(feed([1]), self.root)
         self.assertIn("post-1", self.home.read_text())
         self.assertNotIn("<img", self.listing.read_text())
+
+    def test_invalid_xml_preserves_both_pages(self):
+        from xml.etree.ElementTree import ParseError
+        with self.assertRaises(ParseError):
+            update(b"<rss>", self.root)
+        for page in (self.home, self.listing):
+            self.assertEqual(page.read_text(), START + "previous" + END)
+
+    @patch("writing.fetch", side_effect=AssertionError("unexpected remote image"))
+    def test_untrusted_image_host(self, _):
+        update(feed([1]).replace(b"substackcdn.com", b"example.org"), self.root)
+        self.assertNotIn("<img", self.home.read_text())

@@ -181,3 +181,10 @@ p+p{margin-top:.85em}
   .writing-grid,.post-row{grid-template-columns:minmax(0,1fr);gap:22px}
   .post-row img{grid-row:1}
 }
+.writing-grid > *{min-width:0}
+.writing-grid h2,.essay h3{overflow-wrap:anywhere}
+@media(min-width:721px) and (max-width:1000px){
+  .writing-grid{gap:5%}
+  .writing-grid h2,.essay h3{font-size:clamp(1.9rem,4vw,2.55rem)}
+  .essay{padding:24px}
+}

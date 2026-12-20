@@ -5,6 +5,7 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 import hashlib
@@ -139,4 +140,11 @@ def update(data, root=ROOT):
 
 
 if __name__ == "__main__":
-    update(fetch(FEED, 12_000_000))
+    try:
+        feed = fetch(FEED, 12_000_000)
+    except HTTPError as error:
+        print(f"::warning::Substack returned HTTP {error.code}. No changes to existing previews.")
+        raise
+    update(feed)
+    for _, _, url, _, _ in posts(feed):
+        print(f"Public article: {url}")
