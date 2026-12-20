@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+import json
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -139,7 +140,24 @@ for route in PUBLIC:
     for img in p.images:
         check(bool(img.get("alt")), f"Image missing alt text: {route}")
     if route in PUBLIC[:5]:
-        raw = file_for(route).read_text().lower()
+        source = file_for(route).read_text()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)
+        check(len(blocks) == 1, f"Expected one schema graph on {route}")
+        if blocks:
+            graph = json.loads(blocks[0])["@graph"]
+            nodes = {node["@id"]: node for node in graph}
+            base = ORIGIN + "/#"
+            person = nodes[base + "ben"]
+            company = nodes[base + "company"]
+            publication = nodes[base + "publication"]
+            page = nodes[p.canonical + "#page"]
+            check(page["url"] == p.canonical, f"Schema canonical mismatch on {route}")
+            check(page["mainEntity"]["@id"] in nodes, f"Unknown subject on {route}")
+            check(company["founder"] == publication["author"] == {"@id": person["@id"]},
+                  f"Founder and author must refer to Ben on {route}")
+            check({b["name"] for b in company["brand"]} == {"WAIA", "Outside Clarity", "Orbit"},
+                  f"Incorrect product list on {route}")
+        raw = source.lower()
         check("prototype" not in raw and "placeholder" not in raw, f"Prototype marker: {route}")
         check("fonts.googleapis.com" not in raw and "fonts.gstatic.com" not in raw, f"Remote font request: {route}")
 
