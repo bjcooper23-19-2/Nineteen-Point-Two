@@ -1,0 +1,65 @@
+name: Latest writing
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/writing.yml', 'scripts/writing.py']
+  pull_request:
+    paths: ['.github/workflows/writing.yml', 'scripts/*writing*.py', 'index.html', 'writing/index.html']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts -p 'test_writing.py'
+      - name: Preview the public feed on pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 scripts/writing.py
+          python3 scripts/validate_site.py
+
+  refresh:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    concurrency: latest-writing
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Refresh static previews and validate before publishing
+        run: |
+          python3 scripts/writing.py
+          python3 scripts/validate_site.py
+          git add index.html writing/index.html assets/writing/
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh the latest writing from Substack'
+            git push origin HEAD:main
+          fi
+      - name: Request the Pages build when the generated commit is unpublished
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git log -1 --format=%s)" = 'Refresh the latest writing from Substack' ]; then
+            api="repos/$GITHUB_REPOSITORY/pages/builds"
+            latest=$(gh api "$api/latest" --jq 'select(.status != "errored") | .commit')
+            if [ "$latest" != "$(git rev-parse HEAD)" ]; then
+              gh api --method POST "$api" --silent
+            fi
+          fi
