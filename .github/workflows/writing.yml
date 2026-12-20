@@ -24,7 +24,7 @@ jobs:
       - name: Preview the public feed on pull requests
         if: github.event_name == 'pull_request'
         run: |
-          python3 scripts/writing.py
+          python3 scripts/writing.py --preview
           python3 scripts/validate_site.py
 
   refresh:
