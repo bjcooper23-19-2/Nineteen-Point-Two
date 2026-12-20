@@ -121,3 +121,7 @@ Use UK English. Keep the tone calm, practical, premium and operator led. Avoid e
 The exact phrase below is required where it appears and should not be altered:
 
 `AI is not a strategy, it’s a tool.`
+
+## Founder story and writing, 20 December 2026
+
+Ben approved the golf handicap explanation, founder statement, personal writing introduction, product questions, direct product route and LinkedIn contact. Keep the existing headline. Show the most recent publication on Home and up to six on Writing, with no editorial ranking or manual selection. The scheduled workflow uses the public feed and retains the existing static delivery model.

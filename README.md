@@ -15,3 +15,20 @@ The seven legal pages retain their existing substantive text and policy dates. C
 Read [Codex instructions](docs/codex-instructions.md), [context](docs/context.md), [decisions](docs/decisions.md) and [next steps](docs/next-steps.md). Keep the parent site distinct from product repositories. Do not republish WAIA insights or obsolete WAIA legal text here.
 
 Run `python3 scripts/validate_site.py` and `git diff --check` before a PR. A local static server such as `python3 -m http.server 8781` supports browser checks. `node scripts/measure-performance.mjs` can measure local Chromium timing when Chrome is installed. Merge and deployment require owner approval.
+
+## Latest writing
+
+The public [Substack RSS feed](https://thebiggerquestions.substack.com/feed) supplies the newest article on Home and up to six on Writing in reverse publication order. The publication and archive links work before the first successful refresh. Pages contain static HTML and local covers. Readers do not load Substack scripts or images.
+
+The Latest writing workflow tests on relevant PRs without pushing. On merge of the workflow or generator, manual dispatch on main, and hourly at minute 23 UTC it refreshes the two marked regions. A changed result creates a bot commit on main and requests a Pages build. No Substack login, API key or paid runner is required. GitHub must allow the job to write contents and request Pages builds. If protection or inactivity blocks it, check Actions and the latest Pages build before retrying. Scheduled times are approximate.
+
+Keep hand edits outside the latest markers. Run these checks in a clean checkout:
+
+```sh
+python3 -m unittest discover -s scripts -p test_writing.py
+python3 scripts/writing.py
+python3 scripts/validate_site.py
+git diff --check
+```
+
+A failed or empty feed leaves the published pages intact. A missing cover permits a text preview. Only article metadata and bounded excerpts are included. For a withdrawal, refresh the feed and check that the post and unused cover have disappeared from the current site. Like other commits, older revisions remain in Git history.

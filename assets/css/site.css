@@ -158,3 +158,33 @@ p+p{margin-top:.85em}
 @media(max-width:720px){.foot-end{width:100%;align-items:flex-start;margin-left:0}.footer-badge{width:140px}}
 @media(max-width:380px){.wrap{padding-inline:18px}.site-nav{gap:8px 16px}.hero h1{font-size:30px}.vertical-mark{font-size:100px}.hero-art{height:160px}.section-label{font-size:.6rem}.contact .link{white-space:normal}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.arrow{transition:none}}
+
+/* Founder and chronological writing */
+.name-story{margin-top:2em}
+.founder-note{background:var(--pale-green);padding:clamp(42px,6vw,90px) 0}
+.founder-note blockquote{font:400 clamp(1.7rem,3.2vw,3.35rem)/1.22 var(--serif);letter-spacing:-.025em;max-width:38ch;margin:0 0 30px}
+.contact-panel .link{position:relative;z-index:1}
+.contact-panel .link:last-child{margin-bottom:0}
+.writing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.essay.recent{gap:18px;overflow-wrap:anywhere}
+.essay.recent h3{max-width:none;font-size:clamp(1.75rem,3vw,3rem)}
+.essay.recent .link{margin-top:0}
+.essay.recent:before,.essay.recent:after{display:none}
+.recent img,.post-row img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.page-writing .page-intro{padding-bottom:0}
+.post-row{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:6%;align-items:center;border-top:1px solid var(--line);padding:32px 0;overflow-wrap:anywhere}
+.post-row h3{margin:10px 0 14px}
+.post-row p{max-width:66ch}
+.post-row .link{margin-top:14px}
+.post-row:last-of-type{margin-bottom:32px}
+@media(max-width:720px){
+  .writing-grid,.post-row{grid-template-columns:minmax(0,1fr);gap:22px}
+  .post-row img{grid-row:1}
+}
+.writing-grid > *{min-width:0}
+.writing-grid h2,.essay h3{overflow-wrap:anywhere}
+@media(min-width:721px) and (max-width:1000px){
+  .writing-grid{gap:5%}
+  .writing-grid h2,.essay h3{font-size:clamp(1.9rem,4vw,2.55rem)}
+  .essay{padding:24px}
+}
