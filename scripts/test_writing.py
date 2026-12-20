@@ -64,3 +64,11 @@ class Writing(TestCase):
     def test_untrusted_image_host(self, _):
         update(feed([1]).replace(b"substackcdn.com", b"example.org"), self.root)
         self.assertNotIn("<img", self.home.read_text())
+
+    @patch("writing.fetch", side_effect=OSError)
+    def test_duplicate_or_missing_markers_do_not_replace_a_page(self, _):
+        self.listing.write_text("missing")
+        with self.assertRaises(ValueError):
+            update(feed([1]), self.root)
+        self.assertEqual(self.home.read_text(), START + "previous" + END)
+        self.assertEqual(self.listing.read_text(), "missing")

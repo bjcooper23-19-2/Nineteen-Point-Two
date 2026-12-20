@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 import hashlib
+import sys
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +145,9 @@ if __name__ == "__main__":
         feed = fetch(FEED, 12_000_000)
     except HTTPError as error:
         print(f"::warning::Substack returned HTTP {error.code}. No changes to existing previews.")
+        if sys.argv[1:] == ["--preview"] and error.code in (403, 429, 502, 503, 504):
+            print("::warning::Live preview unavailable. Checking the retained static site instead.")
+            sys.exit(0)
         raise
     update(feed)
     for _, _, url, _, _ in posts(feed):
