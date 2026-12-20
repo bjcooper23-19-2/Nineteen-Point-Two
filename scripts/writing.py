@@ -1,0 +1,142 @@
+"""Turn public Substack metadata into two static, chronological previews."""
+from datetime import timezone
+from email.utils import parsedate_to_datetime
+from html import escape
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree
+import hashlib
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST = "thebiggerquestions.substack.com"
+FEED = f"https://{HOST}/feed"
+START, END = "<!-- latest:start -->", "<!-- latest:end -->"
+
+
+def fetch(url, limit):
+    request = Request(url, headers={"User-Agent": "NineteenPointTwo/1.0 (+https://www.nineteenpointtwo.com/)"})
+    with urlopen(request, timeout=20) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Download too large")
+    return data
+
+
+class Text(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.words = []
+
+    def handle_data(self, data):
+        self.words.append(data)
+
+
+def excerpt(value):
+    parser = Text()
+    parser.feed(value)
+    parser.close()
+    text = " ".join(" ".join(parser.words).split())
+    return text if len(text) <= 240 else text[:240].rsplit(" ", 1)[0] + "…"
+
+
+def posts(data):
+    if b"<!DOCTYPE" in data.upper():
+        raise ValueError("Unexpected document type")
+    result = {}
+    for item in ElementTree.fromstring(data).findall("./channel/item"):
+        link = urlsplit(item.findtext("link", "").strip())
+        if (link.scheme != "https" or link.netloc != HOST
+                or not re.fullmatch(r"/p/[a-zA-Z0-9_-]+/?", link.path)):
+            continue
+        title = " ".join(item.findtext("title", "").split())
+        if not title:
+            continue
+        url = f"https://{HOST}{link.path.rstrip('/')}"
+        date = parsedate_to_datetime(item.findtext("pubDate")).astimezone(timezone.utc)
+        image = next((el.get("url") for el in item.findall("enclosure")
+                      if el.get("type", "").startswith("image/")), None)
+        result.setdefault(url, (date, title, url, excerpt(item.findtext("description", "")), image))
+    if not result:
+        raise ValueError("No public publication posts found. Keeping existing pages.")
+    return sorted(result.values(), reverse=True)[:6]
+
+
+def picture(url, assets):
+    if not url:
+        return ""
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc not in (
+        "substackcdn.com", "substack-post-media.s3.amazonaws.com", HOST
+    ):
+        return ""
+    name = hashlib.sha256(url.encode()).hexdigest()[:24]
+    for ext in ("jpg", "png", "webp"):
+        if (assets / f"{name}.{ext}").is_file():
+            return f"{name}.{ext}"
+    data = fetch(url, 8_000_000)
+    if data.startswith(b"\xff\xd8\xff"):
+        ext = "jpg"
+    elif data.startswith(b"\x89PNG\r\n\x1a\n"):
+        ext = "png"
+    elif data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        ext = "webp"
+    else:
+        return ""
+    file = assets / f"{name}.{ext}"
+    file.write_bytes(data)
+    return file.name
+
+
+def card(post, filename, home=False):
+    date, title, link, summary, _ = post
+    label = f"{date.day} {date:%B %Y}"
+    image = (f'<img loading="lazy" src="/assets/writing/{filename}" alt="{escape(title)}">'
+             if filename else "")
+    style = "essay recent" if home else "post-row"
+    stamp = "Latest writing · " if home else ""
+    desc = f"<p>{escape(summary)}</p>" if summary else ""
+    return (f'<article class="{style}"><div><div class="eyebrow">{stamp}'
+            f'<time datetime="{date.date()}">{label}</time></div>'
+            f'<h3>{escape(title)}</h3>{desc}'
+            f'<a class="link" href="{escape(link)}" aria-label="Read on Substack: {escape(title)}">'
+            'Read on Substack <span class="arrow" aria-hidden="true"></span></a></div>'
+            f'{image}</article>')
+
+
+def update(data, root=ROOT):
+    articles = posts(data)
+    assets = root / "assets/writing"
+    assets.mkdir(exist_ok=True, parents=True)
+    images = []
+    for post in articles:
+        try:
+            images.append(picture(post[-1], assets))
+        except (OSError, ValueError):
+            print("Cover unavailable. Keeping the text preview.")
+            images.append("")
+    rows = [card(p, img) for p, img in zip(articles, images)]
+    pages = {}
+    for path, content in [
+        ("index.html", card(articles[0], images[0], True)),
+        ("writing/index.html", '<h2>Latest writing</h2>\n' + "\n".join(rows)),
+    ]:
+        dest = root / path
+        text = dest.read_text()
+        if text.count(START) != 1 or text.count(END) != 1:
+            raise ValueError("Missing feed boundaries")
+        before, tail = text.split(START)
+        _, after = tail.split(END)
+        pages[dest] = before + START + "\n" + content + "\n" + END + after
+    for dest, output in pages.items():
+        dest.write_text(output)
+    for file in assets.iterdir():
+        if re.fullmatch(r"[0-9a-f]{24}\.(jpg|webp|png)", file.name) and file.name not in images:
+            file.unlink()
+    print(f"Prepared {len(rows)} article previews, {sum(bool(x) for x in images)} covers.")
+
+
+if __name__ == "__main__":
+    update(fetch(FEED, 12_000_000))
