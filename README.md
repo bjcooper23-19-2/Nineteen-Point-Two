@@ -20,7 +20,7 @@ Run `python3 scripts/validate_site.py` and `git diff --check` before a PR. A loc
 
 The public [Substack RSS feed](https://thebiggerquestions.substack.com/feed) supplies the newest article on Home and up to six on Writing in reverse publication order. The publication and archive links work before the first successful refresh. Pages contain static HTML and local covers. Readers do not load Substack scripts or images.
 
-The Latest writing workflow tests on relevant PRs without pushing. On merge of the workflow or generator, manual dispatch on main, and hourly at minute 23 UTC it refreshes the two marked regions. A changed result creates a bot commit on main and requests a Pages build. No Substack login, API key or paid runner is required. GitHub must allow the job to write contents and request Pages builds. If protection or inactivity blocks it, check Actions and the latest Pages build before retrying. Scheduled times are approximate.
+The Latest writing workflow tests on relevant PRs without pushing. On merge of the workflow or generator, manual dispatch on main, and hourly at minute 23 UTC it refreshes the two marked regions. A changed result is staged on automation/latest-writing for a protected pull request. Static validation and a merge are required to publish. Merge with a merge commit or delete the merged branch after squashing. No Substack login, API key or paid runner is required. If GitHub does not allow Actions to open a PR, open one from the staged branch. Check for workflow approval requests on bot PRs. If protection or inactivity blocks it, check Actions and the latest Pages build before retrying. Scheduled times are approximate.
 
 Keep hand edits outside the latest markers. Run these checks in a clean checkout:
 
