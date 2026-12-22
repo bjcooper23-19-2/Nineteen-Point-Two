@@ -27,6 +27,20 @@ def fetch(url, limit):
     return data
 
 
+def feed_error_details(headers):
+    # Keep arbitrary response values and cookies out of public Actions logs.
+    details = []
+    if headers.get("cf-mitigated", "").lower() == "challenge":
+        details.append("Cloudflare challenge")
+    elif headers.get("cf-ray"):
+        details.append("Cloudflare present, no challenge header")
+    if headers.get("Retry-After"):
+        details.append("Retry-After present")
+    if headers.get("Content-Type", "").split(";")[0].strip().lower() == "text/html":
+        details.append("HTML response")
+    return ", ".join(details) or "no diagnostic headers recognised"
+
+
 class Text(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -144,7 +158,8 @@ if __name__ == "__main__":
     try:
         feed = fetch(FEED, 12_000_000)
     except HTTPError as error:
-        print(f"::warning::Substack returned HTTP {error.code}. No changes to existing previews.")
+        print(f"::warning::Substack returned HTTP {error.code} ({feed_error_details(error.headers)}). "
+              "No changes to existing previews.")
         if sys.argv[1:] == ["--preview"] and error.code in (403, 429, 502, 503, 504):
             print("::warning::Live preview unavailable. Checking the retained static site instead.")
             sys.exit(0)
