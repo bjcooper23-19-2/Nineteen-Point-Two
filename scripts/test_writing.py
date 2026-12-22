@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from writing import HOST, START, END, update
+from writing import HOST, START, END, feed_error_details, update
 
 
 def feed(numbers):
@@ -24,6 +24,16 @@ class Writing(TestCase):
         self.listing.parent.mkdir()
         for page in (self.home, self.listing):
             page.write_text(START + "previous" + END)
+
+    def test_feed_errors_distinguish_challenges_from_proxied_responses(self):
+        headers = {"cf-ray": "example", "Content-Type": "text/html; charset=UTF-8",
+                   "Set-Cookie": "private"}
+        self.assertEqual(feed_error_details(headers),
+                         "Cloudflare present, no challenge header, HTML response")
+        headers.update({"cf-mitigated": "challenge", "Retry-After": "120"})
+        self.assertEqual(feed_error_details(headers),
+                         "Cloudflare challenge, Retry-After present, HTML response")
+        self.assertEqual(feed_error_details({}), "no diagnostic headers recognised")
 
     @patch("writing.fetch", return_value=b"\xff\xd8\xffexample")
     def test_order_limit_escape_and_cache(self, fetch):
