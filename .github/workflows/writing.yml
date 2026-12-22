@@ -1,7 +1,7 @@
 name: Latest writing
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23 6,18 * * *'
   workflow_dispatch:
   push:
     branches: [main]
