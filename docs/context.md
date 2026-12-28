@@ -8,4 +8,4 @@ This is a static GitHub Pages repository with `index.html` routes, a shared styl
 
 The site uses locally hosted Gloock and Libre Franklin. Cloudflare Web Analytics is the only analytics script. The legal pages preserve existing policy substance and dates. See [the operating doctrine](19.2-operating-doctrine.md) for current positioning and [decisions](decisions.md) for superseded history.
 
-The personal writing section follows The Bigger Questions? chronologically. A scheduled job generates static previews and stores covers locally. Only outbound article, archive and subscription links take readers to Substack. See the README for recovery and validation.
+The personal writing section follows The Bigger Questions? chronologically. After publication, an on-demand refresh generates static previews and stores covers locally. An approved pull request updates the site. Only outbound article, archive and subscription links take readers to Substack. See the README for recovery and validation.

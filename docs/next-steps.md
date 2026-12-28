@@ -13,4 +13,4 @@
 - Submit the updated sitemap to Search Console and request indexing of the new pages. Check the old routes for expected redirects.
 - Recheck field performance after enough traffic is available. Continue the separate WAIA seller/operator collateral work and product-specific backlogs in their own scopes.
 
-After merging the writing update, verify the Latest writing job, the protected article PR and its resulting Pages build and the newest article on both public routes. Confirm the article, archive and subscription destinations. Check the five main pages' social images.
+After publishing on Substack, follow the manual update in the README. Check the article PR, the resulting Pages build and the newest article on Home and Writing. Confirm the article, archive and subscription destinations. Check the five main pages' social images.

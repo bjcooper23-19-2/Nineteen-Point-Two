@@ -1,11 +1,6 @@
 name: Latest writing
 on:
-  schedule:
-    - cron: '23 6,18 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/writing.yml', 'scripts/writing.py']
   pull_request:
     paths: ['.github/workflows/writing.yml', 'scripts/*writing*.py']
 
@@ -21,15 +16,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts -p 'test_writing.py'
-      - name: Preview the public feed on pull requests
-        if: github.event_name == 'pull_request'
-        run: |
-          python3 scripts/writing.py --preview
-          python3 scripts/validate_site.py
+      - run: python3 scripts/validate_site.py
 
   refresh:
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     concurrency: latest-writing
     runs-on: ubuntu-latest
     timeout-minutes: 6
