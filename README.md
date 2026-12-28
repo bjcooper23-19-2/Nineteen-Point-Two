@@ -18,17 +18,27 @@ Run `python3 scripts/validate_site.py` and `git diff --check` before a PR. A loc
 
 ## Latest writing
 
-The public [Substack RSS feed](https://thebiggerquestions.substack.com/feed) supplies the newest article on Home and up to six on Writing in reverse publication order. The publication and archive links work before the first successful refresh. Pages contain static HTML and local covers. Readers do not load Substack scripts or images.
+Update the site on request after a post goes public on [The Bigger Questions?](https://thebiggerquestions.substack.com/). Home shows the newest post. Writing lists up to six in reverse date order. Both pages use static HTML and local covers. There is no scheduled refresh.
 
-The Latest writing workflow tests on relevant PRs without pushing. On merge of the workflow or generator, manual dispatch on main, and twice daily at 06:23 and 18:23 UTC it refreshes the two marked regions. A changed result is staged on automation/latest-writing for a protected pull request. Static validation and a merge are required to publish. Merge with a merge commit or delete the merged branch after squashing. No Substack login, API key or paid runner is required. Repository policy prohibits Actions from creating pull requests. Use the link in the job summary to open the PR, check the generated text and covers, wait for Static validation and merge. Pending branch changes are never overwritten. If protection or inactivity blocks it, check Actions and the latest Pages build before retrying. Scheduled times are approximate.
+### Prepare an update
 
-Keep hand edits outside the latest markers. Run these checks in a clean checkout:
+Start a branch from current `main`. Run the following commands in a clean checkout.
 
 ```sh
 python3 -m unittest discover -s scripts -p test_writing.py
 python3 scripts/writing.py
 python3 scripts/validate_site.py
-git diff --check
+git add index.html writing/index.html assets/writing/
+git diff --cached --check
+git diff --cached --stat
 ```
 
-A failed or empty feed leaves the published pages intact. A missing cover permits a text preview. Only article metadata and bounded excerpts are included. For a withdrawal, refresh the feed and check that the post and unused cover have disappeared from the current site. Like other commits, older revisions remain in Git history.
+If Substack challenges the request, save the [public RSS feed](https://thebiggerquestions.substack.com/feed) as XML in a browser outside the repository. Replace the second command with `python3 scripts/writing.py --feed-file /path/to/feed.xml`. Use a fresh, complete public feed. The generator still tries to download missing covers and allows text-only previews if unavailable. Never commit the feed.
+
+Check the published link, dates, excerpts and covers on both pages, including any removals. Keep edits outside the generated markers. If anything changed, commit the staged files, push the branch and open a pull request. Wait for Static validation and owner approval before merging. Check the Pages build and both live pages afterwards.
+
+### Optional GitHub refresh
+
+In Actions, select **Latest writing**, then **Run workflow** on `main`. Only a manual run requests the feed. Pull requests run offline checks. A failed or empty feed leaves the existing site intact.
+
+A changed result goes to `automation/latest-writing`. Use the link in the run summary to open the pull request. The job cannot open or merge it and will leave a pending update untouched. Use a merge commit or delete the merged branch after squashing so a later manual run can use the branch again.

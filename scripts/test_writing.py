@@ -2,7 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from writing import HOST, START, END, feed_error_details, update
+from urllib.error import HTTPError
+from writing import FEED, FEED_LIMIT, HOST, START, END, feed_error_details, main, update
 
 
 def feed(numbers):
@@ -34,6 +35,32 @@ class Writing(TestCase):
         self.assertEqual(feed_error_details(headers),
                          "Cloudflare challenge, Retry-After present, HTML response")
         self.assertEqual(feed_error_details({}), "no diagnostic headers recognised")
+
+    @patch("writing.fetch", side_effect=AssertionError("unexpected request"))
+    def test_saved_feed_updates_both_pages_without_requesting_rss(self, _):
+        path = self.root / "public.xml"
+        path.write_bytes(feed([1, 2]).replace(b"image/jpeg", b"audio/mpeg"))
+        main(["--feed-file", str(path)], self.root)
+        self.assertIn("post-2", self.home.read_text())
+        self.assertEqual(self.listing.read_text().count("<article"), 2)
+
+    @patch("writing.fetch", side_effect=AssertionError("unexpected request"))
+    @patch("writing.FEED_LIMIT", 32)
+    def test_oversized_saved_feed_preserves_both_pages(self, _):
+        path = self.root / "public.xml"
+        path.write_bytes(feed([1]))
+        with self.assertRaisesRegex(ValueError, "Feed file too large"):
+            main(["--feed-file", str(path)], self.root)
+        for page in (self.home, self.listing):
+            self.assertEqual(page.read_text(), START + "previous" + END)
+
+    @patch("writing.fetch", side_effect=HTTPError(FEED, 403, "Forbidden", {}, None))
+    def test_blocked_live_refresh_fails_without_changing_pages(self, fetch):
+        with patch("builtins.print"), self.assertRaises(HTTPError):
+            main([], self.root)
+        fetch.assert_called_once_with(FEED, FEED_LIMIT)
+        for page in (self.home, self.listing):
+            self.assertEqual(page.read_text(), START + "previous" + END)
 
     @patch("writing.fetch", return_value=b"\xff\xd8\xffexample")
     def test_order_limit_escape_and_cache(self, fetch):

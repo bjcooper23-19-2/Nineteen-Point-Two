@@ -1,4 +1,5 @@
 """Turn public Substack metadata into two static, chronological previews."""
+from argparse import ArgumentParser
 from datetime import timezone
 from email.utils import parsedate_to_datetime
 from html import escape
@@ -9,12 +10,12 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 import hashlib
-import sys
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "thebiggerquestions.substack.com"
 FEED = f"https://{HOST}/feed"
+FEED_LIMIT = 12_000_000
 START, END = "<!-- latest:start -->", "<!-- latest:end -->"
 
 
@@ -154,16 +155,30 @@ def update(data, root=ROOT):
     print(f"Prepared {len(rows)} article previews, {sum(bool(x) for x in images)} covers.")
 
 
-if __name__ == "__main__":
+def read_feed(path=None):
+    if path is None:
+        return fetch(FEED, FEED_LIMIT)
+    with path.open("rb") as source:
+        data = source.read(FEED_LIMIT + 1)
+    if len(data) > FEED_LIMIT:
+        raise ValueError("Feed file too large")
+    return data
+
+
+def main(argv=None, root=ROOT):
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--feed-file", type=Path, help="Use a saved copy of the public RSS feed")
+    args = parser.parse_args(argv)
     try:
-        feed = fetch(FEED, 12_000_000)
+        feed = read_feed(args.feed_file)
     except HTTPError as error:
         print(f"::warning::Substack returned HTTP {error.code} ({feed_error_details(error.headers)}). "
-              "No changes to existing previews.")
-        if sys.argv[1:] == ["--preview"] and error.code in (403, 429, 502, 503, 504):
-            print("::warning::Live preview unavailable. Checking the retained static site instead.")
-            sys.exit(0)
+              "Existing previews are unchanged. Run locally with --feed-file and a saved public RSS feed.")
         raise
-    update(feed)
+    update(feed, root)
     for _, _, url, _, _ in posts(feed):
         print(f"Public article: {url}")
+
+
+if __name__ == "__main__":
+    main()
